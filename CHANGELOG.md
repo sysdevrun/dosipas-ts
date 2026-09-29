@@ -2,6 +2,14 @@
 
 ## Upcoming release
 
+## [4.1.0]
+
+### Maintenance
+
+- Upgrade `asn1-per-ts` to 2.0.0. No change to the dosipas-ts API or runtime
+  behaviour: the schemas are loaded from JSON, so the new typed codecs keep
+  their `unknown` signatures here.
+
 ## [4.0.0]
 
 ### Breaking Changes

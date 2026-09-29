@@ -1,6 +1,6 @@
 {
   "name": "dosipas-ts",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "UIC barcode ticket encoder/decoder/verifier with Intercode 6 extensions",
   "type": "module",
   "exports": {
@@ -44,7 +44,7 @@
   "dependencies": {
     "@noble/curves": "^2.0.1",
     "@noble/hashes": "^2.0.1",
-    "asn1-per-ts": "^1.4.0"
+    "asn1-per-ts": "^2.0.0"
   },
   "devDependencies": {
     "@types/node": "^25.3.0",
