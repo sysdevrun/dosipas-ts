@@ -17,6 +17,8 @@
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -47,6 +49,7 @@
     "asn1-per-ts": "^2.2.0"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@types/node": "^25.3.0",
     "typescript": "^5.4.5",
     "vitest": "^4.0.18"

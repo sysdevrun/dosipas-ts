@@ -1,25 +1,12 @@
 # Changelog
 
-## Upcoming release
+All notable changes to this project are documented here.
 
-### Maintenance
+New entries are generated from the files in `.changeset/` (see
+[PUBLISH.md](./PUBLISH.md)). This project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-- Upgrade `asn1-per-ts` to 2.2.0. The dosipas-ts API is unchanged, and tickets
-  encode to the same bytes as before, apart from the integer fix below.
-  Invalid data that used to be silently altered now throws:
-  - Decoding rejects integers beyond 2^53 (previously rounded) and constrained
-    integers, lengths, enumerated values or choices outside their range
-    (an unknown enumerated value used to decode to `undefined`).
-  - Encoding rejects integer values that are not whole numbers within 2^53,
-    including numeric strings such as `"5"`, and strings given for binary
-    fields.
-
-### Bug Fixes
-
-- Unconstrained integer fields holding a value below -2^31 are no longer
-  truncated when encoding.
-
-## [4.1.0]
+## 4.1.0
 
 ### Maintenance
 
@@ -27,7 +14,7 @@
   behaviour: the schemas are loaded from JSON, so the new typed codecs keep
   their `unknown` signatures here.
 
-## [4.0.0]
+## 4.0.0
 
 ### Breaking Changes
 
@@ -110,7 +97,7 @@ Behavioral changes to review when migrating:
 - A custom Level 2 `Signer` must implement `getPublicKey()`;
   `localSigner` always does.
 
-## [3.0.0]
+## 3.0.0
 
 ### Breaking Changes
 
@@ -211,7 +198,7 @@ Note that `keyId` is no longer defaulted to `0` before reaching the provider:
 a barcode carrying no `keyId` now yields `key.keyId === undefined`. If your
 provider relied on the old default, apply `key.keyId ?? 0` yourself.
 
-## [2.0.0]
+## 2.0.0
 
 ### Breaking Changes
 
@@ -311,7 +298,7 @@ For a barcode that omits its algorithm OIDs, supply them with the key:
   checks that Level 1 and Level 2 both still verify, so a dependency bump
   cannot silently reintroduce the rejection.
 
-## [1.5.1]
+## 1.5.1
 
 ### New Features
 
@@ -340,7 +327,7 @@ For a barcode that omits its algorithm OIDs, supply them with the key:
 
 - **Updated dev dependencies**: `vitest` 3.x → 4.x, `@types/node` 25.2.x → 25.3.x.
 
-## [1.5.0]
+## 1.5.0
 
 ### Bug Fixes
 
@@ -356,7 +343,7 @@ For a barcode that omits its algorithm OIDs, supply them with the key:
   `ViaStationData`, `ValidRegionChoice` — typed representations of the
   decoded OpenTicketData ASN.1 structure and its validRegion alternatives.
 
-## [1.4.0]
+## 1.4.0
 
 ### Breaking Changes
 

@@ -1,38 +1,103 @@
-name: Publish to npm
+# Runs on every push to main and does one of three things:
+#   - changesets are pending       -> open or update the "Version Packages" PR
+#   - package.json is not on npm   -> pack, publish, tag, create the GitHub release
+#   - neither                      -> nothing
+#
+# npm authentication is OIDC trusted publishing only; there is no npm token.
+# npmjs.com trusts this workflow by file name, so renaming this file breaks
+# publishing. See PUBLISH.md.
+name: Publish Package
 
 on:
-  release:
-    types: [published]
-  workflow_dispatch:
+  push:
+    branches: [main]
 
-permissions:
-  contents: write
-  id-token: write
+permissions: {} # each job declares its own
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  select-mode:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-          cache: npm
+          package-manager-cache: false # never use caches in release builds
+      - run: npm ci
+      - id: select-mode
+        uses: changesets/action/select-mode@v2
 
+  version:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the version commit
+      pull-requests: write # open the release PR
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # changelog entries link to the commit that added them
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - uses: changesets/action/version@v2
+        with:
+          script: npm run version-packages
+
+  pack:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - id: pack
+        uses: changesets/action/pack@v2
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
 
-      - name: Create GitHub release (manual dispatch only)
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          VERSION="v$(node -p "require('./package.json').version")"
-          gh release create "$VERSION" --title "$VERSION" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and GitHub release
+      id-token: write # npm trusted publishing (OIDC); only this job has it
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # trusted publishing needs npm >= 11.5.1
+          package-manager-cache: false
+      - run: npm ci
+      - uses: changesets/action/publish@v2
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}

@@ -24,15 +24,17 @@ dosipas-ts is a TypeScript npm module for encoding, decoding, and verifying UIC 
 - Test files live in `tests/` (not colocated)
 - JSON schemas are imported at build time via `resolveJsonModule`
 
-## Changelog
+## Changelog and releases
 
-- Update `CHANGELOG.md` when making user-facing changes (new features, breaking changes, bug fixes)
-- Pending entries go at the top under `## Upcoming release` — never under a guessed
-  next version number, and do not bump `package.json` for them: the version a change
-  ships in is decided at release time
-- At release time, rename `## Upcoming release` to the version (e.g. `## [1.5.2]`),
-  bump `package.json` to match, and leave a fresh empty `## Upcoming release` header
-  above it
+- Releases are automated with Changesets; see `PUBLISH.md`
+- Any change to the published package's API or behaviour needs a file in `.changeset/`
+  (bump type + user-facing description, format in `PUBLISH.md`). Website, test, CI and
+  docs changes do not
+- `CHANGELOG.md` is generated: do not edit it for new changes, and do not bump
+  `package.json` by hand
+- `.github/workflows/publish.yml` - On push to `main`, opens the Version Packages PR
+  from pending changesets, or publishes to npm once that PR is merged. npm auth is OIDC
+  only (no token) and is tied to this filename: do not rename it
 
 ## Dependencies
 
